@@ -24,6 +24,7 @@ RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY config/trending-sounds.json ./config/trending-sounds.json
 COPY manifest.json ./manifest.json
+COPY assets ./assets
 
 EXPOSE 3000
 

@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { AddonConfigInput } from "./addon/types.js";
 import {
   buildHybridCatalogSearchResult,
@@ -356,6 +357,8 @@ function mapAddonTokenError(message: string): HttpError {
   return new HttpError(401, "invalid_addon_link_token");
 }
 
+const ASSETS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
+
 export function createApp(args: {
   manifestPath: string;
   config: AppConfigLike;
@@ -390,6 +393,7 @@ export function createApp(args: {
     next();
   });
 
+  app.use("/assets", express.static(ASSETS_DIR, { index: false, maxAge: "1d" }));
   app.use(express.json());
 
   if (args.publicSafety) {
@@ -536,421 +540,84 @@ export function createApp(args: {
 
     response.setHeader("content-type", "text/html; charset=utf-8");
     response.status(200).send(`<!doctype html>
-<html lang="en">
+<html lang="en" data-project="relay">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>IbbyLabs TikTok Stream Relay</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Figtree:wght@400;500;600&display=swap" as="style" />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        --bg: oklch(9% 0.012 240);
-        --surface: oklch(15% 0.016 240);
-        --surface-raised: oklch(19% 0.02 240);
-        --border: oklch(26% 0.018 240);
-        --border-subtle: oklch(20% 0.015 240);
-        --border-focus: oklch(60% 0.14 235);
-        --text: oklch(93% 0.006 240);
-        --muted: oklch(57% 0.018 240);
-        --label: oklch(70% 0.015 240);
-        --accent: oklch(53% 0.12 235);
-        --accent-hover: oklch(58% 0.12 235);
-        --good: oklch(72% 0.15 145);
-        --font-display: "Bricolage Grotesque", "Arial Black", sans-serif;
-        --font-ui: "Figtree", "Helvetica Neue", sans-serif;
-        --space-xs: 4px;
-        --space-sm: 8px;
-        --space-md: 16px;
-        --space-lg: 24px;
-        --space-xl: 40px;
-        --space-2xl: 64px;
-        --radius-sm: 6px;
-        --radius-md: 10px;
-      }
-      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-      body {
-        min-height: 100dvh;
-        background: var(--bg);
-        color: var(--text);
-        font-family: var(--font-ui);
-        font-size: 0.9375rem;
-        line-height: 1.5;
-        padding: var(--space-xl) var(--space-md) var(--space-2xl);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .shell {
-        width: 100%;
-        max-width: 520px;
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-xl);
-      }
-      .page-header {
-        display: flex;
-        align-items: center;
-        gap: var(--space-md);
-        padding-bottom: var(--space-lg);
-        border-bottom: 1px solid var(--border-subtle);
-      }
-      .brand-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: var(--radius-sm);
-        object-fit: contain;
-        flex-shrink: 0;
-        background: var(--surface);
-      }
-      .brand-name {
-        font-family: var(--font-display);
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: var(--text);
-        letter-spacing: -0.01em;
-      }
-      .brand-sub {
-        font-size: 0.8125rem;
-        color: var(--muted);
-        margin-top: 2px;
-      }
-      .setup-panel {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-lg);
-      }
-      .setup-header h1 {
-        font-family: var(--font-display);
-        font-size: 1.5rem;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-        color: var(--text);
-        line-height: 1.2;
-        margin-bottom: var(--space-sm);
-      }
-      .setup-header p {
-        font-size: 0.875rem;
-        color: var(--muted);
-        line-height: 1.65;
-        max-width: 56ch;
-      }
-      .section-divider {
-        height: 1px;
-        background: var(--border-subtle);
-      }
-      .config-form,
-      .manifest-section {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-md);
-      }
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-xs);
-      }
-      .field-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: var(--label);
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        transition: color 0.15s ease;
-      }
-      .field:focus-within .field-label {
-        color: var(--border-focus);
-      }
-      input {
-        width: 100%;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        color: var(--text);
-        font-family: var(--font-ui);
-        font-size: 0.9375rem;
-        padding: 10px var(--space-md);
-        min-height: 44px;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        appearance: none;
-      }
-      input::placeholder {
-        color: oklch(58% 0.014 240);
-      }
-      input:focus {
-        outline: none;
-        border-color: var(--border-focus);
-        box-shadow: 0 0 0 3px oklch(53% 0.12 235 / 0.22);
-      }
-      input[readonly] {
-        color: var(--muted);
-        cursor: default;
-      }
-      .input-row {
-        position: relative;
-        display: flex;
-        align-items: center;
-      }
-      .input-row input {
-        padding-right: 44px;
-      }
-      .btn-reveal {
-        position: absolute;
-        right: 0;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 44px;
-        height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: var(--muted);
-        border-radius: 0 var(--radius-md) var(--radius-md) 0;
-        transition: color 0.15s ease;
-        padding: 0;
-      }
-      .btn-reveal:hover {
-        color: var(--label);
-      }
-      .btn-reveal:focus-visible {
-        outline: 2px solid var(--border-focus);
-        outline-offset: -2px;
-        border-radius: var(--radius-md);
-      }
-      .btn-reveal svg {
-        width: 16px;
-        height: 16px;
-        pointer-events: none;
-      }
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px var(--space-md);
-        border-radius: var(--radius-md);
-        font-family: var(--font-ui);
-        font-size: 0.875rem;
-        font-weight: 600;
-        cursor: pointer;
-        border: 1px solid var(--border);
-        background: var(--surface-raised);
-        color: var(--text);
-        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
-        white-space: nowrap;
-        min-height: 44px;
-      }
-      .btn:hover:not(:disabled) {
-        background: oklch(21% 0.02 240);
-        border-color: oklch(34% 0.022 240);
-      }
-      .btn:focus-visible {
-        outline: 2px solid var(--border-focus);
-        outline-offset: 2px;
-      }
-      .btn:active:not(:disabled) {
-        transform: translateY(1px);
-        opacity: 0.85;
-      }
-      .btn:disabled {
-        opacity: 0.35;
-        cursor: not-allowed;
-      }
-      [hidden] { display: none !important; }
-      .btn-primary {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--bg);
-      }
-      .btn-primary:hover:not(:disabled) {
-        background: var(--accent-hover);
-        border-color: var(--accent-hover);
-      }
-      .btn-ghost {
-        background: transparent;
-        border-color: transparent;
-        color: var(--muted);
-      }
-      .btn-ghost:hover:not(:disabled) {
-        background: var(--surface);
-        border-color: var(--border-subtle);
-        color: var(--label);
-      }
-      .btn-ghost.is-confirming {
-        color: var(--text);
-        border-color: var(--border);
-        background: var(--surface);
-      }
-      .form-actions,
-      .manifest-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-sm);
-      }
-      .status {
-        font-size: 0.8125rem;
-        color: var(--muted);
-        min-height: 1.25rem;
-      }
-      .good {
-        color: var(--good);
-      }
-      .page-footer {
-        padding-top: var(--space-lg);
-        border-top: 1px solid var(--border-subtle);
-      }
-      .support-links {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-xs) var(--space-md);
-      }
-      .support-label {
-        font-size: 0.6875rem;
-        font-weight: 600;
-        color: oklch(55% 0.014 240);
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-      }
-      .support-link {
-        font-size: 0.8125rem;
-        color: var(--muted);
-        text-decoration: none;
-        transition: color 0.15s ease;
-      }
-      .support-link:hover {
-        color: var(--text);
-      }
-      .support-link:focus-visible {
-        outline: 2px solid var(--border-focus);
-        outline-offset: 2px;
-        border-radius: 2px;
-      }
-      .support-sep {
-        color: oklch(38% 0.014 240);
-        user-select: none;
-        font-size: 0.75rem;
-      }
-      @media (max-width: 540px) {
-        body {
-          padding: var(--space-lg) var(--space-md) var(--space-xl);
-        }
-        .setup-header h1 {
-          font-size: 1.3rem;
-        }
-        .form-actions,
-        .manifest-actions {
-          flex-direction: column;
-        }
-        .btn {
-          width: 100%;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
-          transition-duration: 0.01ms !important;
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
-        }
-      }
-      @keyframes slide-up {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      @keyframes manifest-flash {
-        0% { border-color: var(--border); }
-        45% { border-color: var(--border-focus); }
-        100% { border-color: var(--border); }
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        .page-header {
-          animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-        .setup-panel {
-          animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-        }
-        .page-footer {
-          animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
-        }
-        #statusText {
-          transition: opacity 0.15s ease;
-        }
-        .manifest-section.is-filled #manifestUrl {
-          animation: manifest-flash 0.7s ease both;
-        }
-      }
-    </style>
+    <title>TikTok Stream Relay · IbbyLabs</title>
+    <link rel="icon" type="image/png" href="/assets/images/ibbylabs-mark-60.png" />
+    <link rel="preload" href="/assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/kit/fonts.css" />
+    <link rel="stylesheet" href="/assets/kit/tokens.css" />
+    <link rel="stylesheet" href="/assets/kit/components.css" />
+    <link rel="stylesheet" href="/assets/relay.css" />
   </head>
   <body>
-    <main class="shell">
-      <header class="page-header">
-        <img class="brand-icon" src="https://ibbylabs.dev/favicon.svg" alt="IbbyLabs" fetchpriority="low" width="34" height="34" />
-        <div>
-          <p class="brand-name">TikTok Stream Relay</p>
-          <p class="brand-sub">by IbbyLabs &middot; for Eclipse</p>
-        </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1.1a15.7 15.7 0 0 0-5.8 0L8.6 4a17 17 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.8-.9l.4-.3a12.2 12.2 0 0 0 11.6 0l.4.3c-.6.3-1.2.6-1.8.9l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></symbol>
+      <symbol id="i-dm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9.5L5 19.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+      <symbol id="i-kofi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h13v6.5a4 4 0 0 1-4 4h-5a4 4 0 0 1-4-4z"/><path d="M16.5 9.5h1.5a2.5 2.5 0 0 1 0 5h-1.5"/><path d="M10 15.2l-2.3-2.2a1.3 1.3 0 0 1 2.3-1.2 1.3 1.3 0 0 1 2.3 1.2z"/></symbol>
+    </svg>
+    <div class="nav-shell wrap">
+      <nav class="bar glass" aria-label="Main">
+        <a class="brand" href="/configure"><img src="/assets/images/ibbylabs-mark-60.png" alt="" width="27" height="30" />TikTok Stream Relay</a>
+      </nav>
+    </div>
+
+    <main id="main" class="wrap relay">
+      <header class="relay-hero">
+        <h1>Get Your Manifest URL</h1>
+        <p>Add your Torbox API Key if you have one, generate a link, and copy the Manifest URL into Eclipse.</p>
       </header>
 
-      <section class="setup-panel">
-        <div class="setup-header">
-          <h1>Get your Manifest URL</h1>
-          <p>Add your Torbox API Key if you have one, generate a link, and copy the Manifest URL into Eclipse.</p>
-        </div>
-
-        <div class="section-divider" aria-hidden="true"></div>
-
+      <section class="card relay-card" aria-label="Manifest URL setup">
         <form id="config-form" class="config-form">
           <div class="field">
-            <label for="torboxToken" class="field-label">Torbox API Key</label>
-            <div class="input-row">
-              <input id="torboxToken" type="password" placeholder="" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" />
-              <button class="btn-reveal" id="revealToken" type="button" aria-label="Show API key" aria-pressed="false">
+            <label for="torboxToken">Torbox API Key</label>
+            <div class="input-wrap">
+              <input class="input" id="torboxToken" type="password" placeholder="" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" />
+              <button class="icon-btn btn-reveal" id="revealToken" type="button" aria-label="Show API key" title="Show API key" aria-pressed="false">
                 <svg id="iconShow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg id="iconHide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
               </button>
             </div>
           </div>
-          <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Generate Link</button>
-            <button class="btn btn-ghost" id="clearSavedKey" type="button" hidden>Clear Saved Key</button>
+          <div class="btn-row">
+            <button class="btn btn-ink" type="submit">Generate Link</button>
+            <button class="btn btn-plain" id="clearSavedKey" type="button" hidden>Clear Saved Key</button>
           </div>
         </form>
 
-        <div class="section-divider" aria-hidden="true"></div>
-
         <div class="manifest-section">
-          <label class="field">
-            <span class="field-label">Manifest URL</span>
-            <input id="manifestUrl" placeholder="Your Manifest URL will appear here" readonly />
-          </label>
-          <div class="manifest-actions">
-            <button class="btn" id="copyManifest" type="button" disabled>Copy Manifest URL</button>
-            <button class="btn" id="openManifest" type="button" disabled>Open Manifest</button>
+          <div class="field">
+            <label for="manifestUrl">Manifest URL</label>
+            <input class="input" id="manifestUrl" placeholder="Your Manifest URL will appear here" readonly />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-tint" id="copyManifest" type="button" disabled>Copy Manifest URL</button>
+            <button class="btn btn-tint" id="openManifest" type="button" disabled>Open Manifest</button>
           </div>
           <p class="status" id="statusText" role="status">Generate a link to get started. Torbox API Key is optional.</p>
         </div>
       </section>
 
-      <footer class="page-footer">
-        <nav class="support-links" aria-label="Resources">
-          <span class="support-label">Links</span>
-          <a class="support-link" href="https://eclipsemusic.app" target="_blank" rel="noopener noreferrer">Eclipse</a>
-          <span class="support-sep" aria-hidden="true">&middot;</span>
-          <a class="support-link" href="https://discord.gg/yKM74spK3Q" target="_blank" rel="noopener noreferrer">Discord</a>
-          <span class="support-sep" aria-hidden="true">&middot;</span>
-          <a class="support-link" href="https://github.com/IbbyLabs/tiktok-stream-relay" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <span class="support-sep" aria-hidden="true">&middot;</span>
-          <a class="support-link" href="https://kofi.ibbylabs.dev" target="_blank" rel="noopener noreferrer">Support me</a>
-          <span class="support-sep" aria-hidden="true">&middot;</span>
-          <a class="support-link" href="https://uptime.ibbylabs.dev" target="_blank" rel="noopener noreferrer">Uptime</a>
-        </nav>
+      <footer>
+        <a class="credit" href="https://ibbylabs.dev" target="_blank" rel="noreferrer" title="IbbyLabs website"><img src="/assets/images/ibbylabs-mark-60.png" alt="" width="18" height="20" />Developed by IbbyLabs</a>
+        <ul class="foot-links" aria-label="Contact and support">
+          <li><a href="https://discord.ibbylabs.dev" target="_blank" rel="noreferrer" title="IbbyLabs Discord community"><svg aria-hidden="true"><use href="#i-discord"/></svg>Discord</a></li>
+          <li><a href="https://dm.ibbylabs.dev" target="_blank" rel="noreferrer" title="Message @ibbys89 on Discord"><svg aria-hidden="true"><use href="#i-dm"/></svg>DM</a></li>
+          <li><a href="https://kofi.ibbylabs.dev" target="_blank" rel="noreferrer" title="Support on Ko-fi"><svg aria-hidden="true"><use href="#i-kofi"/></svg>Ko-fi</a></li>
+        </ul>
+        <ul class="foot-nav" aria-label="Resources">
+          <li><a href="https://eclipsemusic.app" target="_blank" rel="noopener noreferrer">Eclipse</a></li>
+          <li><a href="https://discord.gg/yKM74spK3Q" target="_blank" rel="noopener noreferrer" title="Eclipse + Debrid Vault community">Eclipse Discord</a></li>
+          <li><a href="https://github.com/IbbyLabs/tiktok-stream-relay" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="https://uptime.ibbylabs.dev" target="_blank" rel="noopener noreferrer">Uptime</a></li>
+        </ul>
       </footer>
     </main>
+
     <script>
       const form = document.getElementById("config-form");
       const byId = (id) => document.getElementById(id);

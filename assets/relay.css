@@ -1,0 +1,97 @@
+/* TikTok Stream Relay page styles. Kit tokens only; load after the kit. */
+
+:root {
+  --max: 44rem;
+}
+.btn[hidden] {
+  display: none;
+}
+
+.relay-hero {
+  padding-top: var(--s7);
+}
+.relay-hero h1 {
+  font: 600 var(--t-title1)/1.1 var(--display);
+  letter-spacing: var(--track-title1);
+  text-wrap: balance;
+}
+.relay-hero p {
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  font-size: var(--t-callout);
+  text-wrap: pretty;
+}
+
+.relay-card {
+  margin-top: var(--s6);
+  padding: var(--s5);
+  display: grid;
+  gap: var(--s5);
+}
+
+.input-wrap {
+  position: relative;
+}
+.input-wrap .input {
+  padding-right: 52px;
+}
+.input-wrap .icon-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.input-wrap .icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.manifest-section {
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line-soft);
+}
+#manifestUrl {
+  font:
+    500 var(--t-footnote)/1.4 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  transition: border-color var(--dur-fade);
+}
+.manifest-section.is-filled #manifestUrl {
+  border-color: var(--ink-3);
+}
+
+.status {
+  margin-top: var(--s3);
+  min-height: 1.4em;
+  color: var(--ink-2);
+  font-size: var(--t-subhead);
+  transition: opacity var(--dur-fade);
+}
+.status.good {
+  color: var(--up);
+}
+
+#clearSavedKey.is-confirming {
+  color: var(--down);
+  background: color-mix(in oklab, var(--down) 14%, transparent);
+}
+
+@media (max-width: 760px) {
+  .relay-hero {
+    padding-top: var(--s6);
+  }
+  .relay-card {
+    padding: var(--s4);
+  }
+  .btn-row > .btn {
+    flex: 1 1 100%;
+  }
+}
