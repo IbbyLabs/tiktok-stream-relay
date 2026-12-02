@@ -138,3 +138,34 @@ test("asset paths cannot escape the assets folder", async () => {
     assert.notEqual(res.status, 200);
   });
 });
+
+test("the relay logo tile keeps its glyph readable", () => {
+  const svg = fs.readFileSync(
+    path.join(import.meta.dirname, "..", "assets", "images", "relay-logo.svg"),
+    "utf8",
+  );
+  const stops = [...svg.matchAll(/stop-color="(#[0-9a-f]{6})"/gi)].map(
+    (m) => m[1]!,
+  );
+  const glyph = svg.match(/stroke="(#[0-9a-f]{6})"/i)?.[1];
+  assert.equal(stops.length, 2);
+  assert.ok(glyph);
+  const channel = (c: number) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const lum = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) =>
+      channel(parseInt(hex.slice(i, i + 2), 16) / 255),
+    );
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi! + 0.05) / (lo! + 0.05);
+  };
+  for (const stop of [...stops, "#fe2c55"]) {
+    assert.ok(
+      contrast(stop, glyph!) >= 4.5,
+      `${glyph} on ${stop} is ${contrast(stop, glyph!).toFixed(2)}:1`,
+    );
+  }
+});

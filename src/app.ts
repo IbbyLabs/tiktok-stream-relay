@@ -546,7 +546,7 @@ export function createApp(args: {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <title>TikTok Stream Relay · IbbyLabs</title>
-    <link rel="icon" type="image/png" href="/assets/images/ibbylabs-mark-60.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/images/relay-logo.svg" />
     <link rel="preload" href="/assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/kit/fonts.css" />
     <link rel="stylesheet" href="/assets/kit/tokens.css" />
@@ -561,7 +561,7 @@ export function createApp(args: {
     </svg>
     <div class="nav-shell wrap">
       <nav class="bar glass" aria-label="Main">
-        <a class="brand" href="/configure"><img src="/assets/images/ibbylabs-mark-60.png" alt="" width="27" height="30" />TikTok Stream Relay</a>
+        <a class="brand" href="/configure"><img class="app-logo" src="/assets/images/relay-logo.svg" alt="" width="28" height="28" />TikTok Stream Relay</a>
       </nav>
     </div>
 
@@ -576,7 +576,7 @@ export function createApp(args: {
           <div class="field">
             <label for="torboxToken">Torbox API Key</label>
             <div class="input-wrap">
-              <input class="input" id="torboxToken" type="password" placeholder="" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" />
+              <input class="input" id="torboxToken" type="password" placeholder="Optional" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" />
               <button class="icon-btn btn-reveal" id="revealToken" type="button" aria-label="Show API key" title="Show API key" aria-pressed="false">
                 <svg id="iconShow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg id="iconHide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>

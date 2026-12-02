@@ -6,6 +6,11 @@
 .btn[hidden] {
   display: none;
 }
+.brand .app-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
 
 .relay-hero {
   padding-top: var(--s7);
