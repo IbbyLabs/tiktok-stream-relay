@@ -14,6 +14,13 @@
 
 <a id="v0-6-0"></a>
 
+## [0.8.1](https://github.com/IbbyLabs/tiktok-stream-relay/compare/v0.8.0...v0.8.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* bring footer links to 44px with kit 1.4.1 ([c978a03](https://github.com/IbbyLabs/tiktok-stream-relay/commit/c978a036e4f55a77d5aefd6cefd6c6aff130dadd))
+
 ## [0.8.0](https://github.com/IbbyLabs/tiktok-stream-relay/compare/v0.7.1...v0.8.0) (2026-12-02)
 
 
