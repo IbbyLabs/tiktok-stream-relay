@@ -291,7 +291,7 @@ Album and playlist detail responses include a `description` field. Album descrip
 ## Public Config Portal
 
 - Open `GET /configure` to manage addon link generation and lifecycle operations.
-- The page uses IbbyLabs kit 1.4.1 (`relay` preset), vendored under `assets/` and served from `/assets`.
+- The page uses IbbyLabs kit 1.4.2 (`relay` preset), vendored under `assets/` and served from `/assets`.
 - Generated links are tokenized and rotatable.
 - Streaming can use addon token credentials through `addonToken` query param or `x-addon-link-token` header.
 - Lifecycle mutations require a valid addon token whose link identity matches the route link id.
