@@ -11,3 +11,9 @@ coverage/
 .env
 .env.local
 .env.*.local
+
+# Local runtime files the app writes into config/.
+config/addon-links.json
+config/runtime-secrets.json
+config/settings.json
+config/.*.tmp-*

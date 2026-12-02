@@ -7,7 +7,6 @@ RUN npm ci
 
 COPY tsconfig.json ./
 COPY manifest.json ./
-COPY config ./config
 COPY src ./src
 
 RUN npm run build
@@ -23,7 +22,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/config ./config
+COPY config/trending-sounds.json ./config/trending-sounds.json
 COPY manifest.json ./manifest.json
 
 EXPOSE 3000
