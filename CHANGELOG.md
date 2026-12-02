@@ -14,6 +14,14 @@
 
 <a id="v0-6-0"></a>
 
+## [0.8.0](https://github.com/IbbyLabs/tiktok-stream-relay/compare/v0.7.1...v0.8.0) (2026-12-02)
+
+
+### Features
+
+* **web:** give the relay its own logo tile, mark the key optional ([131e092](https://github.com/IbbyLabs/tiktok-stream-relay/commit/131e09271768d62f863532fbe101d198e0aa4249))
+* **web:** restyle the configure page on IbbyLabs kit 1.2.0 ([24f8908](https://github.com/IbbyLabs/tiktok-stream-relay/commit/24f89086e9555b3ae9b8647f3d1cb3108446096b))
+
 ## [0.7.1](https://github.com/IbbyLabs/tiktok-stream-relay/compare/v0.7.0...v0.7.1) (2026-11-07)
 
 
