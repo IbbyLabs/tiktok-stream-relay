@@ -14,6 +14,13 @@
 
 <a id="v0-6-0"></a>
 
+## [0.8.2](https://github.com/IbbyLabs/tiktok-stream-relay/compare/v0.8.1...v0.8.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **web:** keep long labels inside their buttons ([8c11394](https://github.com/IbbyLabs/tiktok-stream-relay/commit/8c1139450daee6df5884433b511744d12c3c64c1))
+
 ## [0.8.1](https://github.com/IbbyLabs/tiktok-stream-relay/compare/v0.8.0...v0.8.1) (2026-12-02)
 
 
